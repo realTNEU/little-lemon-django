@@ -10,4 +10,5 @@ class MenuAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ("name", "no_of_guests", "booking_date")
+    list_display = ("first_name", "reservation_date", "reservation_slot")
+    list_filter = ("reservation_date",)
