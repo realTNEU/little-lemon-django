@@ -1,6 +1,10 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
 from . import views
+
+router = DefaultRouter()
+router.register(r"bookings", views.BookingViewSet)
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -13,4 +17,5 @@ urlpatterns = [
     # REST API
     path("api/menu/", views.MenuItemsView.as_view(), name="api-menu"),
     path("api/menu/<int:pk>/", views.SingleMenuItemView.as_view(), name="api-menu-detail"),
+    path("api/", include(router.urls)),
 ]
