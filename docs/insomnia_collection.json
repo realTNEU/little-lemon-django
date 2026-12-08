@@ -1,0 +1,641 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-08T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10.0.0",
+  "resources": [
+    {
+      "_id": "wrk_littlelemon",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Little Lemon API",
+      "description": "Djoser auth, Menu API and Booking API.",
+      "scope": "collection",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_littlelemon",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://127.0.0.1:8000",
+        "username": "lemon_reviewer",
+        "email": "reviewer@example.com",
+        "password": "Lemon-Review-2026!",
+        "token": "",
+        "menu_id": "1",
+        "booking_id": "1"
+      },
+      "dataPropertyOrder": null,
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1765180800000,
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_littlelemon",
+      "name": "1. Auth",
+      "description": "",
+      "environment": {},
+      "metaSortKey": -1000,
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "fld_menu",
+      "_type": "request_group",
+      "parentId": "wrk_littlelemon",
+      "name": "2. Menu API",
+      "description": "",
+      "environment": {},
+      "metaSortKey": -999,
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "fld_booking",
+      "_type": "request_group",
+      "parentId": "wrk_littlelemon",
+      "name": "3. Booking API",
+      "description": "",
+      "environment": {},
+      "metaSortKey": -998,
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Register user",
+      "description": "Creates a user. Returns 201. Run once; a second run returns 400 (username taken).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/users/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.username }}\",\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Token login",
+      "description": "Returns {\"auth_token\": \"...\"}. Copy it into the `token` environment variable.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/token/login/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.username }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -999,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Current user (me)",
+      "description": "Needs the token. Returns the logged-in user.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/users/me/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -998,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Token logout",
+      "description": "Deletes the token (204). Log in again afterwards to get a new one.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/token/logout/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -997,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "List menu items",
+      "description": "Public.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/menu/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -996,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Create menu item",
+      "description": "Needs the token. Put the returned id in `menu_id`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/menu/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Greek Salad\",\n  \"price\": \"12.50\",\n  \"description\": \"Crispy lettuce, peppers, olives and feta.\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -995,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Create menu item without token (401)",
+      "description": "Shows that writes need authentication: returns 401.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/menu/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Soup\",\n  \"price\": \"6.00\",\n  \"description\": \"Lentil soup.\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -994,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Get menu item",
+      "description": "Public.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/menu/{{ _.menu_id }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -993,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Update menu item (PUT)",
+      "description": "Needs the token.",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/menu/{{ _.menu_id }}/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Greek Salad\",\n  \"price\": \"13.00\",\n  \"description\": \"Large Greek salad with feta.\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -992,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Partially update menu item (PATCH)",
+      "description": "Needs the token.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/menu/{{ _.menu_id }}/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"price\": \"12.75\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -991,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_menu",
+      "name": "Delete menu item",
+      "description": "Needs the token. Returns 204.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/menu/{{ _.menu_id }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -990,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "List bookings",
+      "description": "Needs the token.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/bookings/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -989,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "List bookings without token (401)",
+      "description": "Shows that the booking API needs authentication: returns 401.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/bookings/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -988,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_14",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Create booking",
+      "description": "Needs the token. reservation_slot is the hour, 10 to 20. Put the returned id in `booking_id`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/bookings/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"first_name\": \"Ana\",\n  \"reservation_date\": \"2030-06-15\",\n  \"reservation_slot\": 19\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -987,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_15",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Create duplicate booking (400)",
+      "description": "Same date and slot as above: returns 400 with \"This slot is already booked...\".",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/bookings/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"first_name\": \"Ben\",\n  \"reservation_date\": \"2030-06-15\",\n  \"reservation_slot\": 19\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -986,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_16",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Get booking",
+      "description": "Needs the token.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/bookings/{{ _.booking_id }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -985,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_17",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Update booking (PUT)",
+      "description": "Needs the token.",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/bookings/{{ _.booking_id }}/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"first_name\": \"Ana\",\n  \"reservation_date\": \"2030-06-15\",\n  \"reservation_slot\": 20\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -984,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_18",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Partially update booking (PATCH)",
+      "description": "Needs the token.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/bookings/{{ _.booking_id }}/",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"first_name\": \"Anna\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -983,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    },
+    {
+      "_id": "req_19",
+      "_type": "request",
+      "parentId": "fld_booking",
+      "name": "Delete booking",
+      "description": "Needs the token. Returns 204.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/bookings/{{ _.booking_id }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Token"
+      },
+      "metaSortKey": -982,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1765180800000,
+      "modified": 1765180800000
+    }
+  ]
+}

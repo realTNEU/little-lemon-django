@@ -3,10 +3,12 @@
 A Django website for the fictional Mediterranean restaurant **Little Lemon**.
 Guests book a table on `/book/` through a form built with Django templates and
 plain JavaScript (`fetch` API). Bookings are stored in **MySQL** and exposed through
-a small JSON API.
+a small JSON API. A **Django REST Framework** API for the menu and bookings, with
+user registration and token authentication by **Djoser**, can be tested in Insomnia.
 
 - Project: `littlelemon`, app: `restaurant`
 - Back end: Django 5.2 (LTS), MySQL via `mysqlclient`
+- REST API: Django REST Framework, Djoser (token authentication)
 - Front end: Django templates, CSS and plain JavaScript (`restaurant/static/js/book.js`)
 - Environment and dependencies: `pipenv` (`Pipfile`, `Pipfile.lock`)
 
@@ -77,14 +79,15 @@ python manage.py runserver
 ```
 
 `makemigrations` should report `No changes detected`, because the migrations are
-committed. `migrate` creates the tables in MySQL.
+committed. `migrate` creates the tables in MySQL, including the `authtoken_token`
+table used by the API.
 
 Optional extras:
 
 ```bash
 python manage.py seed_menu        # sample menu items with placeholder images
 python manage.py createsuperuser  # to manage bookings in /admin/
-python manage.py test             # runs the test suite (needs rights to create test_reservations)
+python manage.py test             # runs all 59 tests (needs rights to create test_reservations)
 ```
 
 ## 4. Pages and API
@@ -97,6 +100,8 @@ python manage.py test             # runs the test suite (needs rights to create 
 | `/`, `/about/`, `/menu/`   | Home, about and menu pages                                  |
 | `/menu_item/<id>/`         | Menu item detail                                            |
 | `/admin/`                  | Django admin                                                |
+| `/api/menu/`, `/api/bookings/` | REST API, see [API for Insomnia](#api-for-insomnia)     |
+| `/auth/...`                | Registration and token login/logout (Djoser)                |
 
 ### `/bookings` API
 
@@ -120,6 +125,99 @@ POST body:
 CSRF protection stays on. The booking page includes `{% csrf_token %}`, and
 `book.js` sends the token in the `X-CSRFToken` header with every `fetch` POST.
 A POST without the token is rejected with `403`.
+
+## API for Insomnia
+
+The REST API is built with Django REST Framework. It uses **token
+authentication only**, so unlike `/bookings` it needs no CSRF token and works
+from Insomnia, Postman or curl. Send the token in this header:
+
+```
+Authorization: Token <auth_token>
+```
+
+### Import the collection
+
+1. Start the server with `python manage.py runserver`.
+2. In Insomnia choose **Import**, then pick `docs/insomnia_collection.json`.
+3. Open the **Base Environment**. `base_url` is `http://127.0.0.1:8000`. Change
+   `username`, `email` and `password` if you like.
+4. Run **1. Auth / Register user**, then **Token login**. Copy the
+   `auth_token` from the response into the `token` environment variable.
+5. Every protected request already has its **Auth** tab set to **Bearer Token**
+   with prefix `Token` and token `{{ _.token }}`, so it sends
+   `Authorization: Token <your token>`.
+6. After **Create menu item** or **Create booking**, put the returned `id` in
+   `menu_id` or `booking_id` to try get, update and delete.
+
+### Auth (Djoser)
+
+| Method | Endpoint              | Auth  | Result |
+| ------ | --------------------- | ----- | ------ |
+| POST   | `/auth/users/`        | none  | `201`, the new user (`400` for a weak password or a taken username) |
+| POST   | `/auth/token/login/`  | none  | `200`, `{"auth_token": "..."}` |
+| GET    | `/auth/users/me/`     | token | `200`, the logged-in user |
+| POST   | `/auth/token/logout/` | token | `204`, the token is deleted |
+
+Register:
+
+```json
+{"username": "lemon_reviewer", "email": "reviewer@example.com", "password": "Lemon-Review-2026!"}
+```
+
+Token login:
+
+```json
+{"username": "lemon_reviewer", "password": "Lemon-Review-2026!"}
+```
+
+### Menu API
+
+`ListCreateAPIView` and `RetrieveUpdateDestroyAPIView` with
+`IsAuthenticatedOrReadOnly`: anyone can read, writes need a token.
+
+| Method | Endpoint           | Auth  | Result |
+| ------ | ------------------ | ----- | ------ |
+| GET    | `/api/menu/`       | none  | `200`, list of menu items |
+| POST   | `/api/menu/`       | token | `201`, the created item (`401` without a token) |
+| GET    | `/api/menu/<id>/`  | none  | `200`, one item (`404` if it doesn't exist) |
+| PUT    | `/api/menu/<id>/`  | token | `200`, the item with every field replaced |
+| PATCH  | `/api/menu/<id>/`  | token | `200`, the item with the sent fields changed |
+| DELETE | `/api/menu/<id>/`  | token | `204` |
+
+```json
+{"name": "Greek Salad", "price": "12.50", "description": "Crispy lettuce, peppers, olives and feta."}
+```
+
+`image` is optional and is returned as a URL or `null`. `price` can't be negative.
+
+### Booking API
+
+A `ModelViewSet` registered with a `DefaultRouter`. Every request needs a token
+(`IsAuthenticated`); without one the API returns `401`.
+
+| Method | Endpoint               | Auth  | Result |
+| ------ | ---------------------- | ----- | ------ |
+| GET    | `/api/bookings/`       | token | `200`, list of bookings |
+| POST   | `/api/bookings/`       | token | `201`, the created booking |
+| GET    | `/api/bookings/<id>/`  | token | `200`, one booking |
+| PUT    | `/api/bookings/<id>/`  | token | `200`, the booking with every field replaced |
+| PATCH  | `/api/bookings/<id>/`  | token | `200`, the booking with the sent fields changed |
+| DELETE | `/api/bookings/<id>/`  | token | `204` |
+
+```json
+{"first_name": "Ana", "reservation_date": "2030-06-15", "reservation_slot": 19}
+```
+
+`reservation_slot` is the hour, from `10` to `20`. Booking a date and slot that
+are already taken returns `400`:
+
+```json
+{"non_field_errors": ["This slot is already booked for the selected date. Please choose another time."]}
+```
+
+Bookings made through the API and through the `/book/` form are the same rows,
+so each one shows up in the other.
 
 ## 5. How the booking form works
 
@@ -165,16 +263,25 @@ menu pages. Migrations for both are in `restaurant/migrations/`.
 
 ## 7. Grading checklist
 
+| # | Rubric item | Evidence |
+| - | ----------- | -------- |
+| 1 | Static HTML content served by Django | `restaurant/templates/` (home, about, menu, book, ...) and `restaurant/static/`. Open `/` and `/menu/` after `python manage.py runserver` |
+| 2 | Committed to Git | This GitHub repository. Run `git log --oneline` to see one commit per feature |
+| 3 | Connects to MySQL | `DATABASES` in `littlelemon/settings.py` (env vars in section 2). Run `python manage.py migrate` |
+| 4 | Menu and table booking APIs | `restaurant/serializers.py`; `MenuItemsView`, `SingleMenuItemView` and `BookingViewSet` in `restaurant/views.py`; routes in `restaurant/urls.py`. Endpoints `/api/menu/` and `/api/bookings/` |
+| 5 | User registration and authentication | Djoser routes in `littlelemon/urls.py`, `REST_FRAMEWORK` in `littlelemon/settings.py`. `POST /auth/users/` and `POST /auth/token/login/` |
+| 6 | Unit tests | `restaurant/tests/` (`test_menu_api.py`, `test_booking_api.py`, `test_auth.py`, `test_site.py`). Run `python manage.py test` (59 tests) |
+| 7 | API testable with Insomnia | `docs/insomnia_collection.json` and the [API for Insomnia](#api-for-insomnia) section |
+
+The booking form features from the earlier assignment are still here:
+
 | Requirement                                          | Where                                                   |
 | ---------------------------------------------------- | ------------------------------------------------------- |
-| `restaurant` in `INSTALLED_APPS`                     | `littlelemon/settings.py`                               |
-| MySQL configured                                     | `DATABASES` in `littlelemon/settings.py`                |
-| Migrations                                           | `restaurant/migrations/`                                |
 | Booking form with three fields                       | `restaurant/templates/book.html`                        |
 | Date selector, defaults to today                     | `<input type="date">` and `todayLocal()` in `book.js`   |
 | All bookings as JSON                                 | `/reservations/`                                        |
 | Reload on date change, "No Booking" when empty       | `loadBookings()` and `renderBookings()` in `book.js`    |
-| Duplicate bookings prevented                         | `updateSlotAvailability()` in `book.js`, `409` in `restaurant/views.py`, DB constraint |
+| Duplicate bookings prevented                         | `updateSlotAvailability()` in `book.js`, `409` in `restaurant/views.py`, DB constraint, `400` in the Booking API |
 | `fetch` API used for data                            | `restaurant/static/js/book.js`                          |
 
 ## Project structure
@@ -183,15 +290,17 @@ menu pages. Migrations for both are in `restaurant/migrations/`.
 .
 ├── manage.py
 ├── Pipfile / Pipfile.lock
+├── docs/insomnia_collection.json
 ├── littlelemon/
-│   ├── settings.py          # INSTALLED_APPS, MySQL from env vars, static & media
-│   └── urls.py              # admin/ + include("restaurant.urls")
+│   ├── settings.py          # INSTALLED_APPS, MySQL from env vars, REST_FRAMEWORK
+│   └── urls.py              # admin/, restaurant.urls, Djoser auth/
 └── restaurant/
     ├── models.py            # Booking, Menu
-    ├── views.py             # pages + bookings API
-    ├── urls.py              # book, reservations, bookings, menu, ...
+    ├── serializers.py       # MenuSerializer, BookingSerializer
+    ├── views.py             # pages, /bookings JSON view, DRF API views
+    ├── urls.py              # pages, bookings, api/menu/, api/bookings/ (router)
     ├── admin.py
-    ├── tests.py
+    ├── tests/               # test_site, test_menu_api, test_booking_api, test_auth
     ├── migrations/
     ├── management/commands/seed_menu.py
     ├── static/
