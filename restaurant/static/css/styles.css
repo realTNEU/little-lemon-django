@@ -201,3 +201,9 @@ a {
     color: #6b6b6b;
     font-style: italic;
 }
+
+.booking-form select option:disabled,
+.booking-form select option.booked {
+    color: #9a9a9a;
+    background: #ececec;
+}

@@ -57,23 +57,83 @@
             });
     }
 
-    // Fetch the bookings for the chosen date and show them in the list.
+    // Grey out and disable the slots that are already taken on this date,
+    // so the same date and time cannot be booked twice.
+    function updateSlotAvailability(bookings) {
+        const booked = new Set(bookings.map((b) => String(b.reservation_slot)));
+
+        Array.from(slotSelect.options).forEach((option) => {
+            const isBooked = booked.has(option.value);
+            option.disabled = isBooked;
+            option.classList.toggle("booked", isBooked);
+            option.textContent =
+                formatSlot(Number(option.value)) + (isBooked ? " (booked)" : "");
+        });
+
+        // Move the selection off a slot that has just become unavailable.
+        if (slotSelect.selectedOptions[0] && slotSelect.selectedOptions[0].disabled) {
+            const firstFree = Array.from(slotSelect.options).find((o) => !o.disabled);
+            slotSelect.value = firstFree ? firstFree.value : "";
+        }
+
+        const fullyBooked = Array.from(slotSelect.options).every((o) => o.disabled);
+        submitButton.disabled = fullyBooked;
+        if (fullyBooked && !message.classList.contains("success")) {
+            showMessage("This date is fully booked. Please choose another date.", "error");
+        }
+    }
+
+    // Read a JSON error message from a failed response, if there is one.
+    async function errorFromResponse(response) {
+        try {
+            const data = await response.json();
+            if (data.errors) {
+                return Object.values(data.errors).join(" ");
+            }
+            if (data.error) {
+                return data.error;
+            }
+        } catch (err) {
+            // Not JSON (for example a CSRF failure page); fall through.
+        }
+        if (response.status === 403) {
+            return "Your session has expired. Please reload the page and try again.";
+        }
+        return `Something went wrong (HTTP ${response.status}).`;
+    }
+
+    // Fetch the bookings for the chosen date, show them in the list and
+    // update which slots can still be chosen.
     async function loadBookings() {
         const date = dateInput.value;
         bookingsDate.textContent = date || "-";
         if (!date) {
             renderBookings([]);
+            updateSlotAvailability([]);
             return;
         }
 
-        const response = await fetch(`${bookingsUrl}?date=${encodeURIComponent(date)}`, {
-            headers: { Accept: "application/json" },
-        });
-        const bookings = await response.json();
+        try {
+            const response = await fetch(`${bookingsUrl}?date=${encodeURIComponent(date)}`, {
+                headers: { Accept: "application/json" },
+            });
+            if (!response.ok) {
+                throw new Error(await errorFromResponse(response));
+            }
+            const bookings = await response.json();
 
-        // Ignore a late response if the date changed while it was loading.
-        if (date === dateInput.value) {
-            renderBookings(bookings);
+            // Ignore a late response if the date changed while it was loading.
+            if (date === dateInput.value) {
+                renderBookings(bookings);
+                updateSlotAvailability(bookings);
+            }
+        } catch (err) {
+            bookingList.replaceChildren();
+            const item = document.createElement("li");
+            item.className = "empty";
+            item.textContent = "Could not load bookings.";
+            bookingList.appendChild(item);
+            showMessage(`Could not load bookings: ${err.message}`, "error");
         }
     }
 
@@ -95,24 +155,41 @@
             showMessage("Please enter your first name and a date.", "error");
             return;
         }
+        if (!slotSelect.value || slotSelect.selectedOptions[0].disabled) {
+            showMessage("Please choose a time that is still available.", "error");
+            return;
+        }
 
         submitButton.disabled = true;
-        const response = await fetch(bookingsUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken,
-            },
-            body: JSON.stringify(payload),
-        });
-        submitButton.disabled = false;
+        showMessage("Saving your booking...");
+        try {
+            const response = await fetch(bookingsUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-CSRFToken": csrfToken,
+                },
+                body: JSON.stringify(payload),
+            });
 
-        if (response.ok) {
-            showMessage(`Thanks ${payload.first_name}, your table is booked.`, "success");
-            nameInput.value = "";
+            if (response.ok) {
+                showMessage(
+                    `Thanks ${payload.first_name}, your table is booked for ` +
+                        `${formatSlot(payload.reservation_slot)} on ${payload.reservation_date}.`,
+                    "success"
+                );
+                nameInput.value = "";
+            } else {
+                showMessage(await errorFromResponse(response), "error");
+            }
+        } catch (err) {
+            showMessage("Network error: the booking could not be sent. Please try again.", "error");
+        } finally {
+            submitButton.disabled = false;
+            // Refresh in every case: after a 409 this greys out the slot
+            // someone else has just taken.
             await loadBookings();
-        } else {
-            showMessage("Sorry, the booking could not be saved.", "error");
         }
     }
 
