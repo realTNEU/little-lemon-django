@@ -119,3 +119,11 @@ a {
     flex-basis: 100%;
     font-size: 0.85rem;
 }
+
+.json-output {
+    background: var(--cream);
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+}

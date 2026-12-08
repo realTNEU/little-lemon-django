@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Little Lemon | Reservations{% endblock %}
+
+{% block content %}
+<section>
+    <h1>All reservations</h1>
+    <p>Every booking in the system, as JSON data.</p>
+    <pre class="json-output" id="reservations-json">{{ bookings_json }}</pre>
+</section>
+{% endblock %}

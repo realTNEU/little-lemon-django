@@ -35,6 +35,16 @@ def display_menu_item(request, pk):
     return render(request, "menu_item.html", {"menu_item": menu_item})
 
 
+def reservations(request):
+    """Show every booking as raw JSON on the page."""
+    bookings_data = [booking_to_dict(b) for b in Booking.objects.all()]
+    return render(
+        request,
+        "reservations.html",
+        {"bookings_json": json.dumps(bookings_data, indent=2)},
+    )
+
+
 def booking_to_dict(booking):
     return {
         "id": booking.pk,
