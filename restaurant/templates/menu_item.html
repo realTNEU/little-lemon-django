@@ -5,6 +5,9 @@
 {% block content %}
 <article class="menu-item">
     <h1>{{ menu_item.name }}</h1>
+    {% if menu_item.image %}
+    <img src="{{ menu_item.image.url }}" alt="{{ menu_item.name }}">
+    {% endif %}
     <p class="price">${{ menu_item.price }}</p>
     <p>{{ menu_item.description }}</p>
     <p><a href="{% url 'menu' %}">&larr; Back to menu</a></p>
