@@ -1,0 +1,121 @@
+:root {
+    --green: #495e57;
+    --yellow: #f4ce14;
+    --cream: #edefee;
+    --dark: #333333;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: var(--dark);
+    background: #ffffff;
+    line-height: 1.5;
+}
+
+a {
+    color: var(--green);
+}
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    border-bottom: 4px solid var(--yellow);
+}
+
+.logo {
+    height: 56px;
+}
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav a {
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav a:hover {
+    color: var(--dark);
+    border-bottom: 2px solid var(--yellow);
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    min-height: 60vh;
+}
+
+.hero {
+    width: 100%;
+    border-radius: 12px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background: var(--yellow);
+    color: var(--dark);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.menu-list {
+    list-style: none;
+    padding: 0;
+}
+
+.menu-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--cream);
+}
+
+.menu-list .price {
+    font-weight: 600;
+}
+
+.menu-item img {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2rem;
+    background: var(--green);
+    color: var(--cream);
+}
+
+.site-footer h4 {
+    margin: 0 0 0.5rem;
+    color: var(--yellow);
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+.site-footer .copyright {
+    flex-basis: 100%;
+    font-size: 0.85rem;
+}
