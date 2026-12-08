@@ -5,8 +5,11 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 from .models import Booking, Menu
+from .serializers import MenuSerializer
 
 # Bookable hours: 10 (10:00 AM) to 20 (8:00 PM).
 FIRST_SLOT = 10
@@ -165,3 +168,22 @@ def bookings(request):
         queryset = queryset.filter(reservation_date=selected_date)
 
     return JsonResponse([booking_to_dict(b) for b in queryset], safe=False)
+
+
+# --- REST API (Django REST Framework) ---------------------------------------
+
+
+class MenuItemsView(generics.ListCreateAPIView):
+    """GET /api/menu/ lists dishes (public). POST adds one (token required)."""
+
+    queryset = Menu.objects.all()
+    serializer_class = MenuSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+
+class SingleMenuItemView(generics.RetrieveUpdateDestroyAPIView):
+    """GET /api/menu/<pk>/ is public. PUT, PATCH and DELETE need a token."""
+
+    queryset = Menu.objects.all()
+    serializer_class = MenuSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
