@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from .models import Menu
 
@@ -18,3 +18,8 @@ def book(request):
 def menu(request):
     menu_data = Menu.objects.all()
     return render(request, "menu.html", {"menu": menu_data})
+
+
+def display_menu_item(request, pk):
+    menu_item = get_object_or_404(Menu, pk=pk)
+    return render(request, "menu_item.html", {"menu_item": menu_item})

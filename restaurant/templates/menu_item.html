@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Little Lemon | {{ menu_item.name }}{% endblock %}
+
+{% block content %}
+<article class="menu-item">
+    <h1>{{ menu_item.name }}</h1>
+    <p class="price">${{ menu_item.price }}</p>
+    <p>{{ menu_item.description }}</p>
+    <p><a href="{% url 'menu' %}">&larr; Back to menu</a></p>
+</article>
+{% endblock %}
