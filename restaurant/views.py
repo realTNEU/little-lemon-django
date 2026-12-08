@@ -5,11 +5,11 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework import generics, viewsets
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 
 from .models import Booking, Menu
-from .serializers import MenuSerializer
+from .serializers import BookingSerializer, MenuSerializer
 
 # Bookable hours: 10 (10:00 AM) to 20 (8:00 PM).
 FIRST_SLOT = 10
@@ -187,3 +187,11 @@ class SingleMenuItemView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Menu.objects.all()
     serializer_class = MenuSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+
+class BookingViewSet(viewsets.ModelViewSet):
+    """Full CRUD on /api/bookings/. Every request needs a token."""
+
+    queryset = Booking.objects.all()
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated]
