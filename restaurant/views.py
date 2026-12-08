@@ -21,8 +21,15 @@ def about(request):
     return render(request, "about.html")
 
 
+def format_slot(hour):
+    """Turn an hour value like 13 into a readable time like "1:00 PM"."""
+    suffix = "AM" if hour < 12 else "PM"
+    return f"{(hour - 1) % 12 + 1}:00 {suffix}"
+
+
 def book(request):
-    return render(request, "book.html")
+    slots = [(hour, format_slot(hour)) for hour in range(FIRST_SLOT, LAST_SLOT + 1)]
+    return render(request, "book.html", {"slots": slots})
 
 
 def menu(request):

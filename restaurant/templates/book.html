@@ -1,13 +1,37 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Little Lemon | Book{% endblock %}
 
 {% block content %}
-<section>
+<section class="booking">
     <h1>Book a table</h1>
-    <p>
-        To reserve a table, call us on (312) 555-0123 or visit us during
-        opening hours. Online booking is coming soon.
-    </p>
+
+    <form id="booking-form" class="booking-form" data-bookings-url="{% url 'bookings' %}" novalidate>
+        {% csrf_token %}
+        <label for="first_name">
+            First name
+            <input type="text" id="first_name" name="first_name" maxlength="200" required>
+        </label>
+
+        <label for="reservation_date">
+            Reservation date
+            <input type="date" id="reservation_date" name="reservation_date" required>
+        </label>
+
+        <label for="reservation_slot">
+            Reservation slot
+            <select id="reservation_slot" name="reservation_slot" required>
+                {% for value, label in slots %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button type="submit" id="booking-submit">Reserve</button>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+    </form>
 </section>
+
+<script src="{% static 'js/book.js' %}"></script>
 {% endblock %}

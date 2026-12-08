@@ -127,3 +127,50 @@ a {
     overflow-x: auto;
     font-size: 0.9rem;
 }
+
+.booking-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 420px;
+}
+
+.booking-form label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+}
+
+.booking-form input,
+.booking-form select,
+.booking-form button {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #b8bfbc;
+    border-radius: 8px;
+}
+
+.booking-form button {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.booking-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-message {
+    min-height: 1.5em;
+    margin: 0;
+    font-weight: 600;
+}
+
+.form-message.success {
+    color: #2e7d32;
+}
+
+.form-message.error {
+    color: #b3261e;
+}
