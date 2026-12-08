@@ -1,163 +1,219 @@
-# Little Lemon
+# Little Lemon booking system
 
-A small Django website for the fictional Mediterranean restaurant **Little Lemon**.
-It has a homepage, about page, booking page, a menu backed by the database, a
-detail page for each menu item, and a shared footer on every page.
+A Django website for the fictional Mediterranean restaurant **Little Lemon**.
+Guests book a table on `/book/` through a form built with Django templates and
+plain JavaScript (`fetch` API). Bookings are stored in **MySQL** and exposed through
+a small JSON API.
 
-## Tech stack
+- Project: `littlelemon`, app: `restaurant`
+- Back end: Django 5.2 (LTS), MySQL via `mysqlclient`
+- Front end: Django templates, CSS and plain JavaScript (`restaurant/static/js/book.js`)
+- Environment and dependencies: `pipenv` (`Pipfile`, `Pipfile.lock`)
 
-- Python 3
-- Django
-- SQLite (default Django database)
-- Pillow (for `ImageField` and generated placeholder images)
+## Requirements
 
-## Setup
+- Python 3.10 or newer
+- pipenv (`pip install pipenv`)
+- MySQL 8 running locally
+- `mysqlclient` build prerequisites. Windows has ready-made wheels. On macOS,
+  run `brew install mysql-client pkg-config`. On Debian/Ubuntu, run
+  `sudo apt install python3-dev default-libmysqlclient-dev build-essential pkg-config`.
+
+## 1. Create the MySQL database
+
+```sql
+CREATE DATABASE reservations CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+If you don't have MySQL installed, you can start one with Docker:
 
 ```bash
-# 1. Clone and enter the project
-git clone <repo-url>
-cd <repo-folder>
+docker run -d --name littlelemon-mysql -p 3306:3306 \
+  -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e MYSQL_ROOT_HOST=% \
+  -e MYSQL_DATABASE=reservations mysql:8.4
+```
 
-# 2. Create and activate a virtual environment
-python -m venv venv
-# Windows (PowerShell / cmd)
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
+## 2. Database settings (environment variables)
 
-# 3. Install dependencies
-pip install -r requirements.txt
+`littlelemon/settings.py` reads the connection details from environment
+variables, so you can use your own MySQL account **without editing any code**.
+No real credentials are stored in the repository.
 
-# 4. Create the database tables
+| Variable         | Used for   | Default        |
+| ---------------- | ---------- | -------------- |
+| `MYSQL_DATABASE` | `NAME`     | `reservations` |
+| `MYSQL_USER`     | `USER`     | `root`         |
+| `MYSQL_PASSWORD` | `PASSWORD` | *(empty)*      |
+| `MYSQL_HOST`     | `HOST`     | `localhost`    |
+| `MYSQL_PORT`     | `PORT`     | `3306`         |
+
+If your MySQL user is `root` with no password, nothing needs to be set.
+Otherwise set the variables in the shell **before** running Django:
+
+```bash
+# macOS / Linux (bash, zsh)
+export MYSQL_USER=root
+export MYSQL_PASSWORD='your-password'
+
+# Windows PowerShell
+$env:MYSQL_USER = "root"
+$env:MYSQL_PASSWORD = "your-password"
+
+# Windows cmd
+set MYSQL_USER=root
+set MYSQL_PASSWORD=your-password
+```
+
+## 3. Review steps
+
+From the project folder (the one containing `manage.py`):
+
+```bash
+pipenv shell
+pipenv install
+python manage.py makemigrations
 python manage.py migrate
-
-# 5. Load the sample menu (Doner, Tiramisu, Falafel wrap, Greek salad)
-python manage.py seed_menu
-```
-
-`seed_menu` is safe to run more than once: it updates existing items instead of
-duplicating them, and generates placeholder images into `media/menu/`.
-Pass `--no-images` to skip image generation.
-
-Optionally create an admin user to manage menu items and bookings:
-
-```bash
-python manage.py createsuperuser
-```
-
-## Run
-
-```bash
 python manage.py runserver
 ```
 
-Then open:
+`makemigrations` should report `No changes detected`, because the migrations are
+committed. `migrate` creates the tables in MySQL.
 
-| URL                                   | Page                 |
-| ------------------------------------- | -------------------- |
-| http://127.0.0.1:8000/                | Home                 |
-| http://127.0.0.1:8000/about/          | About                |
-| http://127.0.0.1:8000/menu/           | Menu list            |
-| http://127.0.0.1:8000/menu_item/1/    | Menu item detail     |
-| http://127.0.0.1:8000/book/           | Book a table         |
-| http://127.0.0.1:8000/admin/          | Django admin         |
-
-## Tests
+Optional extras:
 
 ```bash
-python manage.py test
+python manage.py seed_menu        # sample menu items with placeholder images
+python manage.py createsuperuser  # to manage bookings in /admin/
+python manage.py test             # runs the test suite (needs rights to create test_reservations)
 ```
 
-The tests check that the menu page returns 200 and lists every item, that the
-detail page returns 200 for a valid id and 404 for an invalid one, that the
-footer appears on the home and menu pages, and that `seed_menu` creates the
-four sample items without duplicates.
+## 4. Pages and API
+
+| URL                        | What it shows                                               |
+| -------------------------- | ----------------------------------------------------------- |
+| `/book/`                   | Booking form and the bookings for the selected date         |
+| `/reservations/`           | All bookings as raw JSON                                    |
+| `/bookings`                | JSON API (see below), URL name `bookings`                   |
+| `/`, `/about/`, `/menu/`   | Home, about and menu pages                                  |
+| `/menu_item/<id>/`         | Menu item detail                                            |
+| `/admin/`                  | Django admin                                                |
+
+### `/bookings` API
+
+| Request                               | Result                                                     |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `GET /bookings`                       | `200`, JSON list of all bookings                           |
+| `GET /bookings?date=2026-12-10`       | `200`, JSON list of that date's bookings (`[]` if none)    |
+| `GET /bookings?date=bad`              | `400`, `{"error": ...}`                                    |
+| `POST /bookings` with a JSON body     | `201`, the created booking                                 |
+| `POST` for a date + slot already used | `409`, `{"error": "This slot is already booked ..."}`      |
+| `POST` with missing or invalid fields | `400`, `{"error": ..., "errors": {field: message}}`        |
+
+POST body:
+
+```json
+{"first_name": "Ana", "reservation_date": "2026-12-10", "reservation_slot": 12}
+```
+
+`reservation_slot` is the hour, from `10` (10:00 AM) to `20` (8:00 PM).
+
+CSRF protection stays on. The booking page includes `{% csrf_token %}`, and
+`book.js` sends the token in the `X-CSRFToken` header with every `fetch` POST.
+A POST without the token is rejected with `403`.
+
+## 5. How the booking form works
+
+- **Fields:** First name, Reservation date (`<input type="date">`, so a date
+  picker opens on click) and Reservation slot (a `<select>` showing 10:00 AM to
+  8:00 PM).
+- **Default date:** the date field is set to **today** in JavaScript using the
+  browser's local date. `toISOString()` isn't used because it converts to UTC
+  and can be off by one day.
+- **Loading bookings:** when the page loads and whenever the date changes,
+  `fetch('/bookings?date=...')` loads that day's bookings and lists them under
+  the form. If there are none, the list shows **"No Booking"**.
+- **No double booking:** slots already taken on the chosen date are greyed out,
+  marked "(booked)" and disabled in the `<select>`. The server checks again and
+  returns `409`, and the database has a unique constraint on
+  `(reservation_date, reservation_slot)`, so duplicates are impossible even if
+  two people submit at the same moment.
+- **Submitting:** the form is sent with `fetch` (no page reload). The result or
+  the server's error message is shown under the button, and the list and slots
+  are refreshed.
+
+All data loading and saving uses `fetch`. There is no jQuery and no `XMLHttpRequest`.
+
+## 6. Data model
+
+```python
+class Booking(models.Model):
+    first_name = models.CharField(max_length=200)
+    reservation_date = models.DateField()
+    reservation_slot = models.SmallIntegerField(default=10)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reservation_date", "reservation_slot"],
+                name="unique_booking_date_slot",
+            )
+        ]
+```
+
+The app also has a `Menu` model (name, price, description, image) used by the
+menu pages. Migrations for both are in `restaurant/migrations/`.
+
+## 7. Grading checklist
+
+| Requirement                                          | Where                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| `restaurant` in `INSTALLED_APPS`                     | `littlelemon/settings.py`                               |
+| MySQL configured                                     | `DATABASES` in `littlelemon/settings.py`                |
+| Migrations                                           | `restaurant/migrations/`                                |
+| Booking form with three fields                       | `restaurant/templates/book.html`                        |
+| Date selector, defaults to today                     | `<input type="date">` and `todayLocal()` in `book.js`   |
+| All bookings as JSON                                 | `/reservations/`                                        |
+| Reload on date change, "No Booking" when empty       | `loadBookings()` and `renderBookings()` in `book.js`    |
+| Duplicate bookings prevented                         | `updateSlotAvailability()` in `book.js`, `409` in `restaurant/views.py`, DB constraint |
+| `fetch` API used for data                            | `restaurant/static/js/book.js`                          |
 
 ## Project structure
 
 ```
 .
 ├── manage.py
-├── requirements.txt
-├── littlelemon/                  # Project package
-│   ├── settings.py               # INSTALLED_APPS, templates, static & media settings
-│   └── urls.py                   # admin/ + include("restaurant.urls"), media in DEBUG
-└── restaurant/                   # The app
-    ├── models.py                 # Menu, Booking
-    ├── views.py                  # home, about, book, menu, display_menu_item
-    ├── urls.py                   # Named routes: home, about, book, menu, menu_item
-    ├── admin.py                  # Menu and Booking registered in the admin
+├── Pipfile / Pipfile.lock
+├── littlelemon/
+│   ├── settings.py          # INSTALLED_APPS, MySQL from env vars, static & media
+│   └── urls.py              # admin/ + include("restaurant.urls")
+└── restaurant/
+    ├── models.py            # Booking, Menu
+    ├── views.py             # pages + bookings API
+    ├── urls.py              # book, reservations, bookings, menu, ...
+    ├── admin.py
     ├── tests.py
     ├── migrations/
-    ├── management/commands/
-    │   └── seed_menu.py          # Creates the sample menu items
+    ├── management/commands/seed_menu.py
     ├── static/
     │   ├── css/styles.css
-    │   └── img/                  # logo.png, hero.png (generated with Pillow)
+    │   ├── js/book.js       # booking form logic (fetch)
+    │   └── img/
     └── templates/
-        ├── base.html             # Layout: nav + {% block content %} + footer include
-        ├── partials/_footer.html # Address, opening hours, copyright
-        ├── index.html
-        ├── about.html
-        ├── book.html
-        ├── menu.html
-        └── menu_item.html
+        ├── base.html, partials/_footer.html
+        ├── book.html, reservations.html
+        └── index.html, about.html, menu.html, menu_item.html
 ```
 
-Uploaded images are stored in `media/` (ignored by git) and served by Django
-only when `DEBUG = True`.
+## Menu flow: model → view → URL → template
 
-## How the menu flow connects: model → view → URL → template
-
-**1. Model.** `restaurant/models.py` defines `Menu`, which becomes the
-`restaurant_menu` table:
-
-```python
-class Menu(models.Model):
-    name = models.CharField(max_length=200)
-    price = models.DecimalField(max_digits=6, decimal_places=2)
-    description = models.TextField()
-    image = models.ImageField(upload_to="menu/", blank=True)
-```
-
-**2. Views.** `restaurant/views.py` queries the model and passes the result to a
-template through the context dictionary:
-
-```python
-def menu(request):
-    menu_data = Menu.objects.all()
-    return render(request, "menu.html", {"menu": menu_data})
-
-def display_menu_item(request, pk):
-    menu_item = get_object_or_404(Menu, pk=pk)   # 404 if the id doesn't exist
-    return render(request, "menu_item.html", {"menu_item": menu_item})
-```
-
-**3. URLs.** `littlelemon/urls.py` includes `restaurant.urls`, which maps paths
-to the views and gives each route a name:
-
-```python
-path("menu/", views.menu, name="menu"),
-path("menu_item/<int:pk>/", views.display_menu_item, name="menu_item"),
-```
-
-The `<int:pk>` converter captures the id from the URL and passes it to
-`display_menu_item` as the `pk` argument.
-
-**4. Templates.** `menu.html` loops over the `menu` context variable and builds
-each link from the route name with `{% url %}`, so no paths are hard-coded:
-
-```django
-{% for item in menu %}
-    <a href="{% url 'menu_item' item.pk %}">{{ item.name }}</a> ${{ item.price }}
-{% endfor %}
-```
-
-`menu_item.html` displays the single `menu_item` object, shows the image only
-when one exists (`{% if menu_item.image %}`), and links back with
-`{% url 'menu' %}`. Both templates extend `base.html`, so they get the
-navigation and the shared footer automatically.
-
-Putting it together, a request for `/menu_item/3/` goes through the `menu_item`
-URL pattern to `display_menu_item(request, pk=3)`, which loads `Menu` row 3 and
-renders `menu_item.html` with it.
+1. **Model:** `Menu` in `restaurant/models.py` is the `restaurant_menu` table.
+2. **Views:** `menu(request)` passes `Menu.objects.all()` to `menu.html` as
+   `menu`. `display_menu_item(request, pk)` uses `get_object_or_404(Menu, pk=pk)`
+   and renders `menu_item.html`.
+3. **URLs:** `path("menu/", views.menu, name="menu")` and
+   `path("menu_item/<int:pk>/", views.display_menu_item, name="menu_item")`.
+   The `<int:pk>` part of the URL is passed to the view as `pk`.
+4. **Templates:** `menu.html` loops with `{% for item in menu %}` and links each
+   item with `{% url 'menu_item' item.pk %}`. `menu_item.html` shows the
+   details, shows the image only `{% if menu_item.image %}`, and links back with
+   `{% url 'menu' %}`.
