@@ -117,6 +117,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Primary key type for models (matches the existing migrations)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # User-uploaded files (menu item images)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
