@@ -31,6 +31,11 @@
         <button type="submit" id="booking-submit">Reserve</button>
         <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
     </form>
+
+    <div class="day-bookings">
+        <h2>Bookings for <span id="bookings-date"></span></h2>
+        <ul id="booking-list" class="booking-list"></ul>
+    </div>
 </section>
 
 <script src="{% static 'js/book.js' %}"></script>
