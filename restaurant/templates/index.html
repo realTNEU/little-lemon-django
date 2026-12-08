@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Little Lemon | Home{% endblock %}
+
+{% block content %}
+<section>
+    <img src="{% static 'img/hero.png' %}" alt="Little Lemon banner" class="hero">
+    <h1>Welcome to Little Lemon</h1>
+    <p>
+        A family-owned Mediterranean restaurant serving traditional recipes
+        with a modern twist.
+    </p>
+    <a href="{% url 'book' %}" class="btn">Reserve a table</a>
+</section>
+{% endblock %}

@@ -9,7 +9,16 @@
 </head>
 <body>
     <header class="site-header">
-        <img src="{% static 'img/logo.png' %}" alt="Little Lemon logo" class="logo">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Little Lemon logo" class="logo">
+        </a>
+        <nav>
+            <ul class="nav">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="{% url 'book' %}">Book</a></li>
+            </ul>
+        </nav>
     </header>
 
     <main class="container">
