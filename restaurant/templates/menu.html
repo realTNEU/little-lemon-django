@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Little Lemon | Menu{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Our menu</h1>
+    <ul class="menu-list">
+        {% for item in menu %}
+        <li>
+            <span>{{ item.name }}</span>
+            <span class="price">${{ item.price }}</span>
+        </li>
+        {% empty %}
+        <li>No menu items yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
